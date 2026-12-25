@@ -12,13 +12,17 @@ from urllib.parse import urlsplit
 
 # Common targets and their real domains. Extend this for your country.
 BRANDS = {
-    "amazon": {"amazon.com", "amazon.co.uk", "amazon.ca", "amazon.de", "amazon.in"},
+    "amazon": {"amazon.com", "amazon.co.uk", "amazon.ca", "amazon.de", "amazon.in",
+               "amazon.com.au", "amazon.co.jp", "amazon.com.br", "amazon.com.mx",
+               "amazon.fr", "amazon.it", "amazon.es", "amazon.nl"},
     "apple": {"apple.com"},
     "chase": {"chase.com"},
     "coinbase": {"coinbase.com"},
     "facebook": {"facebook.com"},
     "fedex": {"fedex.com"},
-    "google": {"google.com", "google.co.uk"},
+    "google": {"google.com", "google.co.uk", "google.ca", "google.de", "google.fr",
+               "google.es", "google.it", "google.co.in", "google.com.au",
+               "google.co.jp", "google.com.br", "google.com.mx"},
     "instagram": {"instagram.com"},
     "microsoft": {"microsoft.com"},
     "netflix": {"netflix.com"},

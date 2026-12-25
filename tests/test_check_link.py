@@ -13,7 +13,8 @@ class CheckLinkTests(unittest.TestCase):
 
     def test_real_sites_have_no_warnings(self):
         for link in ("https://www.paypal.com/signin", "usps.com",
-                     "https://www.amazon.co.uk/orders", "https://pineapple.com"):
+                     "https://www.amazon.co.uk/orders", "https://amazon.com.au",
+                     "https://www.google.de", "https://pineapple.com"):
             self.assertEqual(check(link)["warnings"], [], link)
 
     def test_brand_in_subdomain(self):

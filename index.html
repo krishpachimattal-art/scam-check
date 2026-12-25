@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Scam Check: is this message a scam?</title>
+<meta name="description" content="Paste a suspicious text or link and see the warning signs. Free, private and open source.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23a3341f'/><path d='M16 7v11M16 23v2' stroke='white' stroke-width='4'/></svg>">
+<style>
+:root{color-scheme:light dark;--bg:#f3f5f2;--card:#fff;--ink:#17231d;--soft:#53625a;--line:#c5cec8;--go:#175c42;--bad:#a3341f;--warn:#805500}
+@media(prefers-color-scheme:dark){:root{--bg:#121a16;--card:#1b2620;--ink:#eaf1ec;--soft:#a6b5ac;--line:#3a4a41;--go:#7fd1ae;--bad:#ff9d86;--warn:#f0c266}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.55 system-ui,sans-serif}
+main{max-width:40rem;margin:auto;padding:2.5rem 1.25rem 4rem}
+h1{font-size:clamp(2rem,8vw,3.1rem);line-height:1.05;letter-spacing:-.03em;margin:0 0 .75rem}
+h2{font-size:1.25rem;margin:0 0 .5rem}
+p{margin:0 0 1rem}
+.soft{color:var(--soft)}
+label{display:block;font-weight:650;margin:1.75rem 0 .4rem}
+textarea{width:100%;min-height:9rem;padding:.9rem;font:inherit;color:inherit;background:var(--card);border:1px solid var(--soft);border-radius:.5rem;resize:vertical}
+button{font:inherit;font-weight:650;padding:.7rem 1.2rem;border-radius:.5rem;border:1px solid var(--go);background:var(--go);color:var(--bg);cursor:pointer}
+button.plain{background:none;color:var(--go)}
+:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;margin:.8rem 0 1.5rem}
+#result{background:var(--card);border:1px solid var(--line);border-radius:.5rem;padding:1.25rem;margin-bottom:2rem;overflow-wrap:anywhere}
+#result h2.bad{color:var(--bad)}#result h2.some{color:var(--warn)}
+#result h3{font-size:1rem;margin:1.1rem 0 .3rem}
+ul{margin:0;padding-left:1.2rem}li{margin:.3rem 0}
+a{color:var(--go)}
+footer{border-top:1px solid var(--line);padding-top:1.25rem;margin-top:2rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Is this message a scam?</h1>
+<p>Paste a suspicious text, email or link to see its warning signs. The check runs in your browser, so nothing you paste is sent anywhere.</p>
+<form id="form">
+<label for="text">Message or link</label>
+<textarea id="text" required spellcheck="false"></textarea>
+<div class="row"><button>Check it</button><button type="button" class="plain" id="example">Try an example</button></div>
+</form>
+<section id="result" aria-live="polite" hidden></section>
+<h2>Already paid, clicked or shared a code?</h2>
+<p>Call your bank on the number on your card, and change any password you shared. Here are the <a href="https://github.com/krishpachimattal-art/scam-check/blob/main/skills/scam-check/references/already-happened.md">first steps for each situation</a>.</p>
+<footer class="soft">
+<p>This tool looks for common patterns in English. It can miss scams and flag real messages, so don't rely on it alone.</p>
+<p>Did it get one wrong? <a href="https://github.com/krishpachimattal-art/scam-check/issues">Report it on GitHub</a>, with private details removed.</p>
+</footer>
+</main>
+<script type="application/json" id="brands">
+{"amazon":["amazon.com","amazon.co.uk","amazon.ca","amazon.de","amazon.in","amazon.com.au","amazon.co.jp","amazon.com.br","amazon.com.mx","amazon.fr","amazon.it","amazon.es","amazon.nl"],
+"apple":["apple.com"],"chase":["chase.com"],"coinbase":["coinbase.com"],"facebook":["facebook.com"],"fedex":["fedex.com"],
+"google":["google.com","google.co.uk","google.ca","google.de","google.fr","google.es","google.it","google.co.in","google.com.au","google.co.jp","google.com.br","google.com.mx"],
+"instagram":["instagram.com"],"microsoft":["microsoft.com"],"netflix":["netflix.com"],"paypal":["paypal.com","paypal.me"],"roblox":["roblox.com"],"usps":["usps.com"],"venmo":["venmo.com"],"whatsapp":["whatsapp.com"]}
+</script>
+<script>
+const BRANDS = JSON.parse(document.getElementById("brands").textContent);
+const SHORT = new Set("bit.ly cutt.ly goo.gl is.gd ow.ly rb.gy rebrand.ly t.co t.ly tinyurl.com".split(" "));
+const TWO_PART = new Set("co.uk org.uk gov.uk ac.uk com.au co.in co.nz co.jp com.br co.za com.mx".split(" "));
+const LOOKALIKE = {0:"o",1:"l",3:"e",4:"a",5:"s",7:"t"};
+const LINK = /https?:\/\/[^\s<>"']+|(?<![@\w.-])(?:[a-z0-9-]+\.)+(?:com|net|org|info|biz|top|xyz|shop|online|site|store|click|link|live|icu|vip|cc|co|io|app|dev|gov|edu|uk|us|ca|au|de|fr|in|ly|gl|gd|gy|me|example)\b(?:\/[^\s<>"']*)?/gi;
+const SIGNS = [
+  [/gift ?cards?|bitcoin|crypto|wire transfer|western union/i, "Mentions a payment method that is hard to reverse."],
+  [/(?:send|give|share|tell|text|forward|reply with)\b.{0,30}\b(?:code|pin|password|passcode)\b/i, "Asks for a code or password. Real companies don't need yours."],
+  [/within \d+ ?(?:hours?|hrs?|minutes?|mins?)|immediately|urgent|final notice|act now|right away/i, "Pushes you to act fast."],
+  [/account (?:has been |is |will be )?(?:locked|suspended|limited|closed|restricted)/i, "Says there is a problem with an account."],
+  [/(?:don'?t|do not) tell|keep this (?:between us|secret)/i, "Asks you to keep it secret."],
+  [/(?:message|text|contact|add) (?:me|us) on (?:whatsapp|telegram|signal)/i, "Tries to move you to another app."],
+  [/(?:pay|send)\b.{0,30}\b(?:fee|deposit|shipping|customs)|you(?:'ve| have)? won|claim your (?:prize|reward|refund)/i, "Asks for a fee or offers a prize or refund."]
+];
+
+function checkLink(link) {
+  let url;
+  try { url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(link) ? link : "https://" + link); }
+  catch { return null; }
+  const host = url.hostname.replace(/\.$/, ""), strong = [], weak = [];
+  if (url.protocol === "http:") weak.push("The connection is not encrypted (http).");
+  if (url.username) strong.push("Text before an @ sign can disguise the real site.");
+  if (/^[\d.]+$|^\[/.test(host)) {
+    strong.push("Uses a raw number address instead of a name.");
+    return {site: host, strong, weak};
+  }
+  const labels = host.split(".");
+  const site = labels.slice(TWO_PART.has(labels.slice(-2).join(".")) ? -3 : -2).join(".");
+  if (host.includes("xn--")) strong.push("Has non-English characters, which can imitate normal letters.");
+  if (SHORT.has(site)) weak.push("Shortened link: the real destination is hidden.");
+  if (labels.length - site.split(".").length >= 3) weak.push("Has many subdomains, which can bury the real site name.");
+  const words = host.split(/[.-]/), plain = words.map(w => w.replace(/[013457]/g, d => LOOKALIKE[d]));
+  for (const [brand, sites] of Object.entries(BRANDS)) {
+    if (sites.includes(site)) continue;
+    if (words.includes(brand)) strong.push(`Mentions ${brand}, but the site is ${site}.`);
+    else if (plain.includes(brand)) strong.push(`Uses numbers to imitate the name ${brand}.`);
+  }
+  return {site, strong, weak};
+}
+
+function checkMessage(text) {
+  const links = [...new Set((text.match(LINK) || []).map(l => l.replace(/[.,!?;:)\]]+$/, "")))].map(checkLink).filter(Boolean);
+  const wording = SIGNS.filter(([pattern]) => {
+    const found = pattern.exec(text);
+    return found && !/(?:never|not|n't)\s+$/i.test(text.slice(0, found.index));
+  }).map(sign => sign[1]);
+  const strong = links.some(l => l.strong.length) || wording.length >= 3;
+  const some = wording.length || links.some(l => l.weak.length);
+  return {links, wording, level: strong ? "bad" : some ? "some" : "none"};
+}
+
+const VERDICT = {
+  bad: ["Strong warning signs", "Don't reply, pay or open any links. Contact the company or person using a number or app you already have."],
+  some: ["Some warning signs", "Real messages can look like this too. Check using a number, app or website you already know, not the message itself."],
+  none: ["No common warning signs found", "That doesn't mean it's safe. If it asks for money, a code or personal details, check another way first."]
+};
+
+function add(parent, tag, text, name) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  if (name) node.className = name;
+  parent.append(node);
+  return node;
+}
+function list(parent, title, items) {
+  add(parent, "h3", title);
+  const ul = add(parent, "ul", "");
+  items.forEach(item => add(ul, "li", item));
+}
+
+const box = document.getElementById("text"), result = document.getElementById("result");
+document.getElementById("form").addEventListener("submit", event => {
+  event.preventDefault();
+  const report = checkMessage(box.value), [title, advice] = VERDICT[report.level];
+  result.replaceChildren();
+  add(result, "h2", title, report.level);
+  add(result, "p", advice);
+  if (report.wording.length) list(result, "In the wording", report.wording);
+  for (const link of report.links) {
+    const signs = [...link.strong, ...link.weak];
+    list(result, `Link goes to: ${link.site}`, signs.length ? signs : ["No common warning signs in the address."]);
+  }
+  result.hidden = false;
+  result.scrollIntoView({block: "nearest"});
+});
+document.getElementById("example").addEventListener("click", () => {
+  box.value = "USPS: Your package is on hold. Pay a $0.30 fee within 24 hours: https://usps.parcel-fee.example/pay";
+  document.getElementById("form").requestSubmit();
+});
+</script>
+</body>
+</html>

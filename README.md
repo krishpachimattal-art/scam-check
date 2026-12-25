@@ -10,6 +10,18 @@ or payment request is a scam, and what to do if they already fell for it.
 - Inspects links offline, without opening them
 - Gives first steps after someone has paid, clicked or shared a code
 
+## Also in this repository
+
+| Skill | What it helps with |
+|---|---|
+| `ai-answer-check` | Checking whether an AI answer and its sources are real |
+| `ai-study-coach` | Learning with AI instead of copying from it |
+| `prompt-coach` | Turning a vague request into a clear prompt |
+| `ai-privacy-check` | Deciding what is safe to share with an AI tool |
+| `deepfake-check` | Working out whether a photo, video or voice is real |
+
+Each one is a folder in `skills`. Install them the same way as Scam Check below.
+
 ## Try it
 
 Add the `skills/scam-check` folder to Claude as a skill. For Claude Code, copy it

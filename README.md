@@ -1,5 +1,8 @@
 # Scam Check
 
+**[Check a message now](https://krishpachimattal-art.github.io/scam-check/)**: free, no sign-up, and nothing you
+paste leaves your browser.
+
 A skill for Claude that helps people work out whether a message, link, job offer
 or payment request is a scam, and what to do if they already fell for it.
 
@@ -50,7 +53,8 @@ gives general guidance and doesn't replace your bank or the police.
 
 ## Contributing
 
-Useful additions include brands and reporting services for more countries. Run
+New contributors are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md) or an
+issue labeled `good first issue`. Run
 the tests before opening a pull request:
 
 ```bash
